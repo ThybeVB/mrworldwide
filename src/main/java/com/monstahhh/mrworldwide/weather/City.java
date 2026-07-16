@@ -29,6 +29,8 @@ public class City {
     public Color embedColor;
 
     City getCityObjectForJson(String json, ChangeClockCommand.Time time) throws JSONException {
+        if (json == null)
+            return null;
 
         JSONObject object = new JSONObject(json);
 

@@ -60,8 +60,12 @@ public class WeatherCommand extends ListenerAdapter {
         WeatherService service = new WeatherService();
 
         City city = service.getLocationCity(cityName, e);
-        MessageEmbed embed = service.getEmbedFor(city);
+        if (city == null) {
+            e.getHook().sendMessageEmbeds(invalidLocError.build()).queue();
+            return;
+        }
 
+        MessageEmbed embed = service.getEmbedFor(city);
         e.getHook().sendMessageEmbeds(embed).queue();
     }
 
@@ -69,8 +73,12 @@ public class WeatherCommand extends ListenerAdapter {
         WeatherService service = new WeatherService();
 
         City city = service.getLocationCountry(countryName, e);
-        MessageEmbed embed = service.getEmbedFor(city);
+        if (city == null) {
+            e.getHook().sendMessageEmbeds(invalidLocError.build()).queue();
+            return;
+        }
 
+        MessageEmbed embed = service.getEmbedFor(city);
         e.getHook().sendMessageEmbeds(embed).queue();
     }
 
@@ -78,8 +86,12 @@ public class WeatherCommand extends ListenerAdapter {
         WeatherService service = new WeatherService();
 
         City city = service.getLocation(cityName, countryName, e);
-        MessageEmbed embed = service.getEmbedFor(city);
+        if (city == null) {
+            e.getHook().sendMessageEmbeds(invalidLocError.build()).queue();
+            return;
+        }
 
+        MessageEmbed embed = service.getEmbedFor(city);
         e.getHook().sendMessageEmbeds(embed).queue();
     }
 
