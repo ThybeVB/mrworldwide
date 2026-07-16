@@ -28,7 +28,14 @@ public class MrWorldWide {
 
     public static void main(String[] args) throws IOException {
         new Database();
-        Config config = new Config().read();
+
+        Config config;
+        try {
+            config = new Config().read();
+        } catch (IOException e) {
+            System.err.println(e.getMessage());
+            return;
+        }
 
         JDABuilder builder = JDABuilder.createDefault(config.getToken());
         builder.setCompression(Compression.ZLIB);

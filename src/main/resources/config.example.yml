@@ -1,0 +1,7 @@
+debug: false
+token: YOUR_DISCORD_BOT_TOKEN
+weatherToken: YOUR_OPENWEATHERMAP_API_KEY
+currencyToken: YOUR_CURRENCY_API_KEY
+apiToken: ""
+dblToken: ""
+serverToken: ""
