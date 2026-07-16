@@ -1,6 +1,5 @@
 package com.monstahhh.mrworldwide.commands;
 
-import com.monstahhh.config.Config;
 import com.monstahhh.http.HttpClient;
 import com.monstahhh.http.HttpMethod;
 import com.monstahhh.http.HttpResponse;
@@ -41,8 +40,7 @@ public class CurrencyCommand extends ListenerAdapter {
                 return;
             }
 
-            Config config = new Config().read();
-            float[] prices = getValueFor(currentCurrency, destinationCurrency, amount, config.getCurrencyToken());
+            float[] prices = getValueFor(currentCurrency, destinationCurrency, amount);
             if (prices != null) {
                 if (prices[0] == 503 && prices[1] == 0) {
                     EmbedBuilder eb = defaultError;
@@ -69,26 +67,32 @@ public class CurrencyCommand extends ListenerAdapter {
         }
     }
 
-    private float[] getValueFor(String base, String destination, double amount, String token) {
+    private float[] getValueFor(String base, String destination, double amount) {
         try {
-            String params = "convert?q=%s_%s&compact=ultra&apiKey=%s";
-            String formattedSend = String.format(params, base.toUpperCase(), destination.toUpperCase(), token);
-            HttpResponse result = new HttpClient().request(HttpMethod.GET, ("https://free.currconv.com/api/v7/" + formattedSend));
+            String url = "https://open.er-api.com/v6/latest/" + base.toUpperCase();
+            HttpResponse result = new HttpClient().request(HttpMethod.GET, url);
             String res = result.asString();
 
             JSONObject obj = new JSONObject(res);
-            String formedLanguageCode = base.toUpperCase() + "_" + destination.toUpperCase();
+            if (!"success".equals(obj.optString("result")) || !obj.has("rates"))
+                return null;
 
-            float baseValue = Float.parseFloat(obj.get(formedLanguageCode).toString());
-            float newPrice = baseValue * (float) amount;
+            JSONObject rates = obj.getJSONObject("rates");
+            String destinationCode = destination.toUpperCase();
+            if (!rates.has(destinationCode))
+                return null;
+
+            float rate = (float) rates.getDouble(destinationCode);
+            float newPrice = rate * (float) amount;
 
             return new float[]{(float) amount, newPrice};
 
         } catch (Exception e) {
-            if (e.getMessage().contains("503")) {
+            String message = e.getMessage();
+            if (message != null && message.contains("503")) {
                 return new float[]{503, 0};
             }
-            System.out.println("Currency#getValueFor Error:" + e.getMessage());
+            System.out.println("Currency#getValueFor Error:" + message);
             return null;
         }
     }
