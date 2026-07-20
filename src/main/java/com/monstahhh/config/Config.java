@@ -18,7 +18,7 @@ public class Config {
     private static final String TEMPLATE_RESOURCE = "config.example.yml";
 
     /** Loaded once and reused for the lifetime of the process. */
-    private static Config cached;
+    private static volatile Config cached;
 
     private boolean debug;
     private String token;
@@ -69,7 +69,7 @@ public class Config {
         return serverToken;
     }
 
-    public Config read() throws IOException {
+    public synchronized Config read() throws IOException {
         if (cached != null)
             return cached;
 

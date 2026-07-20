@@ -58,52 +58,36 @@ public class WeatherCommand extends ListenerAdapter {
 
     private void cityOnly(String cityName, SlashCommandInteractionEvent e) {
         WeatherService service = new WeatherService();
-
-        City city = service.getLocationCity(cityName, e);
-        if (city == null) {
-            e.getHook().sendMessageEmbeds(invalidLocError.build()).queue();
-            return;
-        }
-
-        MessageEmbed embed = service.getEmbedFor(city);
-        e.getHook().sendMessageEmbeds(embed).queue();
+        respond(service, service.getLocationCity(cityName, e), invalidLocError, e);
     }
 
     private void countryOnly(String countryName, SlashCommandInteractionEvent e) {
         WeatherService service = new WeatherService();
-
-        City city = service.getLocationCountry(countryName, e);
-        if (city == null) {
-            e.getHook().sendMessageEmbeds(invalidLocError.build()).queue();
-            return;
-        }
-
-        MessageEmbed embed = service.getEmbedFor(city);
-        e.getHook().sendMessageEmbeds(embed).queue();
+        respond(service, service.getLocationCountry(countryName, e), invalidLocError, e);
     }
 
     private void cityAndCountry(String cityName, String countryName, SlashCommandInteractionEvent e) {
         WeatherService service = new WeatherService();
-
-        City city = service.getLocation(cityName, countryName, e);
-        if (city == null) {
-            e.getHook().sendMessageEmbeds(invalidLocError.build()).queue();
-            return;
-        }
-
-        MessageEmbed embed = service.getEmbedFor(city);
-        e.getHook().sendMessageEmbeds(embed).queue();
+        respond(service, service.getLocation(cityName, countryName, e), invalidLocError, e);
     }
 
     private void personal(SlashCommandInteractionEvent e) {
         WeatherService service = new WeatherService();
-        City city = service.getPersonalLocation(e);
+        respond(service, service.getPersonalLocation(e), noPersonalLocError, e);
+    }
 
-        if (city != null) {
-            MessageEmbed embed = service.getEmbedFor(city);
-            e.getHook().sendMessageEmbeds(embed).queue();
-        } else {
-            e.getHook().sendMessageEmbeds(noPersonalLocError.build()).queue();
+    private void respond(WeatherService service, City city, EmbedBuilder notFoundError, SlashCommandInteractionEvent e) {
+        if (city == null) {
+            e.getHook().sendMessageEmbeds(notFoundError.build()).queue();
+            return;
         }
+
+        MessageEmbed embed = service.getEmbedFor(city);
+        if (embed == null) {
+            e.getHook().sendMessageEmbeds(errorEmbed.build()).queue();
+            return;
+        }
+
+        e.getHook().sendMessageEmbeds(embed).queue();
     }
 }
