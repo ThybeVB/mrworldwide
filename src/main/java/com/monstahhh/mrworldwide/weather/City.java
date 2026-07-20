@@ -28,8 +28,18 @@ public class City {
     public String iconUrl;
     public Color embedColor;
 
-    City getCityObjectForJson(String json, ChangeClockCommand.Time time) throws JSONException {
+    City getCityObjectForJson(String json, ChangeClockCommand.Time time) {
+        if (json == null)
+            return null;
 
+        try {
+            return this.parse(json, time);
+        } catch (JSONException | NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private City parse(String json, ChangeClockCommand.Time time) throws JSONException {
         JSONObject object = new JSONObject(json);
 
         String tempStr = object.getJSONObject("main").get("temp").toString();
